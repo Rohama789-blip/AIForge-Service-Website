@@ -2,7 +2,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const menuToggle = document.getElementById("menuToggle");
   const navLinks = document.getElementById("navLinks");
 
+  const closeMenu = () => {
+    if (!menuToggle || !navLinks) return;
+    navLinks.classList.remove("show");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+    menuToggle.textContent = "☰";
+  };
+
   if (menuToggle && navLinks) {
+    menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("show");
       menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -11,20 +20,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     navLinks.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("show");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Open navigation menu");
-        menuToggle.textContent = "☰";
-      });
+      link.addEventListener("click", closeMenu);
     });
 
     document.addEventListener("click", (event) => {
-      if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) {
-        navLinks.classList.remove("show");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.textContent = "☰";
-      }
+      if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 760) closeMenu();
     });
   }
 
@@ -35,20 +43,20 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       if (!contactForm.reportValidity()) return;
 
-      const email = document.getElementById("email").value.trim();
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!validEmail) {
+      const email = document.getElementById("email")?.value.trim() || "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         formMessage.textContent = "Please enter a valid email address.";
         formMessage.style.color = "#dc2626";
         return;
       }
 
-      formMessage.textContent = "Thanks! Your details are valid. This demo form is not connected to an inbox yet.";
+      formMessage.textContent = "Thank you. Your details are valid. This demo form is not connected to an inbox yet.";
       formMessage.style.color = "#16834b";
       contactForm.reset();
     });
   }
 
-  const yearNodes = document.querySelectorAll("[data-current-year]");
-  yearNodes.forEach((node) => { node.textContent = new Date().getFullYear(); });
+  document.querySelectorAll("[data-current-year]").forEach((node) => {
+    node.textContent = new Date().getFullYear();
+  });
 });
